@@ -1,0 +1,4 @@
+# For the end-to-end tests only: detects the made-up extortion mail.
+body     E2E_EXTORTION  /send \d+ USD in bitcoin to my wallet/i
+describe E2E_EXTORTION  Testregel Erpressung
+score    E2E_EXTORTION  6.5

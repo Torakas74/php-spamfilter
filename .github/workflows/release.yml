@@ -1,0 +1,46 @@
+# Baut beim Setzen eines Versions-Tags (z. B. v1.0.0) das installationsfertige ZIP
+# samt vendor/ und hängt es an ein Release.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tag und Programmversion vergleichen
+        run: |
+          version=$(php -r 'require "spamfilter/src/Support/Version.php"; echo App\Support\Version::NUMBER;')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME passt nicht zu Version $version (src/Support/Version.php)"
+            exit 1
+          fi
+
+      - name: Prüfungen
+        run: php spamfilter/tools/test-logic.php
+
+      - name: Pakete installieren
+        run: composer install --no-dev --prefer-dist --no-interaction --working-dir=spamfilter
+
+      - name: ZIP erstellen
+        run: |
+          name="php-spamfilter-${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          cp -r spamfilter "dist/spamfilter"
+          rm -rf dist/spamfilter/tools dist/spamfilter/docs
+          # Die Prüfungen legen storage/ an; Laufzeitdaten und Konfiguration gehören nie ins ZIP.
+          rm -rf dist/spamfilter/storage dist/spamfilter/config
+          cp LICENSE NOTICE dist/spamfilter/
+          (cd dist && zip -qr "$name.zip" spamfilter && sha256sum "$name.zip" > "$name.zip.sha256")
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 --verify-tag --generate-notes

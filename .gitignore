@@ -1,0 +1,13 @@
+/spamfilter/spamfilter.zip
+/spamfilter.zip
+/datasets-spam-assassin-main
+/spamassassin-trunk
+/spamfilter/storage/sa-rules/*
+!/spamfilter/storage/sa-rules/sources.json
+/spamfilter/.env.mysql_readonly
+/spamfilter/config/installed.lock
+
+# Zugangsdaten (auf jeder Ebene), nie committen
+.env
+.env.*
+!.env.example

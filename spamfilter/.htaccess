@@ -1,0 +1,31 @@
+# Project root: deny everything except the public/ folder.
+# Should the DocumentRoot accidentally point to this directory, the source code,
+# schema, logs and storage directories are still not reachable.
+#
+# Important: Apache passes the .htaccess of a parent folder on to its subfolders.
+# So a blanket "Require all denied" must NOT be used here - otherwise
+# public/ (install.php, login.php, ...) would be blocked as well. The lock works
+# through mod_rewrite and only applies to everything outside public/.
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # public/ stays public (including subfolders), public/.htaccess applies there.
+  RewriteRule ^(public(/|$)) - [L]
+
+  # Everything else in the project root directory is blocked.
+  RewriteRule ^ - [F,L]
+</IfModule>
+
+# Fallback in case mod_rewrite is not available: block everything.
+# (public/ is then blocked too, but better blocked than open.
+#  A host without mod_rewrite is not suitable for this app anyway.)
+<IfModule !mod_rewrite.c>
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</IfModule>
