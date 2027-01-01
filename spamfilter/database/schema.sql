@@ -106,6 +106,10 @@ CREATE TABLE IF NOT EXISTS `mailboxes` (
   `report_recipient`    VARCHAR(190) NULL,
   `report_hour`         TINYINT UNSIGNED NOT NULL DEFAULT 7,
   `last_report_at`      DATETIME NULL,
+  `login_failed_at`     DATETIME NULL,               -- failed IMAP sign-in, pauses the rest of the day
+  `login_error`         VARCHAR(500) NULL,
+  `send_failed_at`      DATETIME NULL,               -- failed mail delivery, pauses the rest of the day
+  `send_error`          VARCHAR(500) NULL,
   `created_at`          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at`          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),

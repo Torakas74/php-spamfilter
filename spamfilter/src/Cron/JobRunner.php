@@ -11,6 +11,7 @@ use App\Report\DailyReport;
 use App\Security\Recovery;
 use App\Spam\MailboxRunner;
 use App\Support\Logger;
+use App\Support\MailboxErrors;
 use App\Support\Request;
 use App\Spam\SA\ArchiveVerifier;
 
@@ -667,6 +668,11 @@ final class JobRunner
                         continue;
                     }
 
+                    if (!$force && MailboxErrors::paused($mailbox, MailboxErrors::SEND)) {
+                        Logger::debug('log.send_paused', ['mailbox' => $mailbox['id'] ?? 0]);
+                        continue;
+                    }
+
                     if (DailyReport::send($mailbox)) {
                         $sent++;
                     }
@@ -713,6 +719,11 @@ final class JobRunner
                     $retention = (int) ($mailbox['spam_retention_days'] ?? 30);
                     $quarantine = (string) $mailbox['spam_mode'] === 'quarantine' ? (string) ($mailbox['quarantine_folder'] ?? '') : '';
                     if ($retention <= 0 && $quarantine === '') {
+                        continue;
+                    }
+
+                    if (MailboxErrors::paused($mailbox, MailboxErrors::LOGIN)) {
+                        Logger::debug('log.login_paused', ['mailbox' => $mailbox['id']]);
                         continue;
                     }
 

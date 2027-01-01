@@ -27,6 +27,7 @@
  * @var array $rules
  */
 use App\Support\Lang;
+use App\Support\MailboxErrors;
 use App\Support\Page;
 use App\Support\Template;
 use App\Security\Csrf;
@@ -79,7 +80,11 @@ $renderFolderSelect = static function (string $name, string $selected, array $fo
                         'observe'    => Lang::t('mode_short_observe', 'Observation'),
                         default      => Lang::t('mode_short_spam', 'Spam folder'),
                     }, 'muted') ?></td>
-                    <td><?= (int) $mailbox['enabled'] === 1 ? Page::badge(Lang::t('active_badge', 'active'), 'ok') : Page::badge(Lang::t('off', 'inactive'), 'muted') ?></td>
+                    <td><?= (int) $mailbox['enabled'] === 1 ? Page::badge(Lang::t('active_badge', 'active'), 'ok') : Page::badge(Lang::t('off', 'inactive'), 'muted') ?>
+                        <?php foreach (MailboxErrors::notices($mailbox) as $text): ?>
+                            <div class="small"><?= Page::badge(Lang::t('error_state', 'Error'), 'error') ?> <?= Template::e($text) ?></div>
+                        <?php endforeach; ?>
+                    </td>
                     <td>
                         <a class="button secondary" href="mailboxes.php?edit=<?= (int) $mailbox['id'] ?>"><?= Lang::t('edit', 'Edit') ?></a>
                         <a class="button secondary" href="mailboxes.php?mailbox=<?= (int) $mailbox['id'] ?>"><?= Lang::t('rules', 'Rules') ?></a>
@@ -157,6 +162,10 @@ $renderFolderSelect = static function (string $name, string $selected, array $fo
         <?= Csrf::field() ?>
         <input type="hidden" name="action" value="save">
         <input type="hidden" name="id" value="<?= (int) $form['id'] ?>">
+
+        <?php foreach (MailboxErrors::notices($editMailbox ?? []) as $text): ?>
+            <div class="alert error"><?= Template::e($text) ?></div>
+        <?php endforeach; ?>
 
         <h3><?= Lang::t('general', 'General') ?></h3>
         <label><?= Lang::t('display_name', 'Display name') ?></label>

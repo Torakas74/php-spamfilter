@@ -71,7 +71,7 @@ use App\Imap\NormalizedMessage;
             <?php endif; ?>
         </div>
         <?php if ($formatted === null): ?>
-            <pre style="white-space:pre-wrap;background:#f1f5f9;color:#1c2530;max-height:600px;overflow:auto"><?= Template::e($fullText) ?></pre>
+            <pre style="white-space:pre-wrap;background:var(--subtle);color:var(--text);max-height:600px;overflow:auto"><?= Template::e($fullText) ?></pre>
         <?php else: ?>
             <p class="small"><?= Lang::t('mail.safe_note', 'Protected view: links cannot be clicked, images and external content are not loaded. Hover over a link to see its address.') ?></p>
             <iframe class="mail-view" sandbox="" referrerpolicy="no-referrer" title="<?= Lang::t('mail.formatted', 'Formatted view') ?>" srcdoc="<?= Template::e($formatted['document']) ?>"></iframe>

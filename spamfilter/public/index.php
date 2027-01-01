@@ -32,7 +32,7 @@ if (Request::isPost()) {
                 Request::flash('warn', Lang::t('too_frequent', 'This mailbox was processed less than 5 minutes ago.'));
             } else {
                 set_time_limit(120);
-                $result = MailboxRunner::run($mailbox);
+                $result = MailboxRunner::run($mailbox, ['manual' => true]);
                 Audit::log('mailbox.run', 'mailbox', (string) $mailboxId, [
                     'status' => $result['status'],
                     'moved'  => $result['moved'],

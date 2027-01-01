@@ -160,7 +160,11 @@ if (Request::isPost()) {
             if ($smtpPassword !== '') {
                 $columns['smtp_password_enc'] = Crypto::encrypt($smtpPassword, 'smtp:' . $id);
             }
-            Access::updateMailbox($id, $columns);
+            if (Access::updateMailbox($id, $columns)) {
+                // Changed settings deserve a new attempt.
+                \App\Support\MailboxErrors::clear($id, \App\Support\MailboxErrors::LOGIN);
+                \App\Support\MailboxErrors::clear($id, \App\Support\MailboxErrors::SEND);
+            }
 
             Audit::log('mailbox.update', 'mailbox', (string) $id, ['name' => $data['name']]);
 
@@ -224,6 +228,8 @@ if (Request::isPost()) {
         if ($mailbox !== null) {
             $newValue = (int) $mailbox['enabled'] === 1 ? 0 : 1;
             Access::updateMailbox($id, ['enabled' => $newValue]);
+            \App\Support\MailboxErrors::clear($id, \App\Support\MailboxErrors::LOGIN);
+            \App\Support\MailboxErrors::clear($id, \App\Support\MailboxErrors::SEND);
             Audit::log($newValue === 1 ? 'mailbox.enable' : 'mailbox.disable', 'mailbox', (string) $id);
             Request::flash('ok', $newValue === 1 ? \App\Support\Lang::t('x.mailbox_enabled', 'Mailbox enabled.') : \App\Support\Lang::t('x.mailbox_disabled', 'Mailbox disabled.'));
         }
@@ -288,6 +294,11 @@ if (Request::isPost()) {
                 \App\Support\Lang::t('x.this_mail_was_sent_by_the_spam_filter_interf_2', 'This mail was sent by the spam filter interface.'),
                 $config
             );
+            if ($ok) {
+                \App\Support\MailboxErrors::clear($id, \App\Support\MailboxErrors::SEND);
+            } else {
+                \App\Support\MailboxErrors::record($id, \App\Support\MailboxErrors::SEND, Mailer::lastError());
+            }
             Request::flash($ok ? 'ok' : 'error', $ok
                 ? sprintf(\App\Support\Lang::t('x.testmail_sent_to', 'Test mail sent to %s.'), $recipient)
                 : \App\Support\Lang::t('x.sending_failed_check_the_smtp_configuration', 'Sending failed (check the SMTP configuration).'));

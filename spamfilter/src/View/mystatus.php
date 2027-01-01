@@ -10,6 +10,7 @@
  */
 use App\Spam\BayesReadiness;
 use App\Support\Lang;
+use App\Support\MailboxErrors;
 use App\Support\Page;
 use App\Support\Template;
 use App\Support\Version;
@@ -56,6 +57,9 @@ $filter = static fn (bool $on, string $label): string => Page::badge($label . ':
             <?= Lang::t('u.threshold', 'Threshold') ?>: <?= Template::e(number_format((float) $mailbox['threshold'], 2)) ?>
         </span>
     </p>
+    <?php foreach (MailboxErrors::notices($mailbox) as $text): ?>
+        <div class="alert error"><?= Template::e($text) ?></div>
+    <?php endforeach; ?>
     <p>
         <?= $filter($mailbox['rule_count'] > 0, sprintf(Lang::t('u.rules_count', 'Rules (%d)'), $mailbox['rule_count'])) ?>
         <?= $filter($useBayes, 'Bayes') ?>

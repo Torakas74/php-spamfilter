@@ -11,6 +11,7 @@ use App\Config\Settings;
 use App\Imap\ImapService;
 use App\Imap\NormalizedMessage;
 use App\Support\Logger;
+use App\Support\MailboxErrors;
 
 /**
  * Processes a single mailbox: connect, fetch new messages, rate, move, log.
@@ -49,6 +50,13 @@ final class MailboxRunner
         try {
             // The state may have changed since the caller read it.
             $mailbox = Database::fetchOne('SELECT * FROM `mailboxes` WHERE `id` = ?', [$mailboxId]) ?? $mailbox;
+
+            // "Run now" ($options['manual']) may try again, the cron job may not.
+            if (empty($options['manual']) && MailboxErrors::paused($mailbox, MailboxErrors::LOGIN)) {
+                Logger::debug('log.login_paused', ['mailbox' => $mailboxId]);
+
+                return ['status' => 'paused', 'moved' => 0, 'marked' => 0, 'kept' => 0, 'observed' => 0, 'skipped' => 0, 'error' => '', 'ms' => 0];
+            }
 
             // The owner's language and settings apply.
             return \App\Config\UserSettings::runAs((int) ($mailbox['user_id'] ?? 0), static fn (): array => self::runAsOwner($mailbox, $options));

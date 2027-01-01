@@ -339,7 +339,7 @@ $cronConfigKey = WebCron::configKey();
 <div class="card">
     <p class="small"><?= Lang::t('cron_http_hint', 'For web hosts where cronjobs can only be called as a <strong>URL</strong>.') ?></p>
     <label><?= Lang::t('cron_token', 'Cronjob token (visible here only)') ?></label>
-    <p class="mono" style="word-break:break-all;background:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:8px 10px"><?= Template::e($cronToken) ?></p>
+    <p class="mono" style="word-break:break-all;background:var(--subtle);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px"><?= Template::e($cronToken) ?></p>
     <form method="post" action="settings.php" class="inline" data-confirm="<?= Lang::t('regenerate_confirm', 'Regenerate token? The old token becomes invalid immediately and the cronjobs at your web host must be adjusted.') ?>">
         <?= Csrf::field() ?>
         <input type="hidden" name="action" value="cron_regenerate">

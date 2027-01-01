@@ -126,6 +126,10 @@ final class Migration
                 self::ensureColumn($pdo, 'spam_log', 'mail_key', "CHAR(40) NULL, ADD INDEX `idx_spam_log_key` (`mailbox_id`, `mail_key`)");
                 self::ensureColumn($pdo, 'release_tokens', 'log_id', "BIGINT UNSIGNED NULL");
                 self::ensureColumn($pdo, 'mailboxes', 'uid_validity', "BIGINT UNSIGNED NULL");
+                self::ensureColumn($pdo, 'mailboxes', 'login_failed_at', "DATETIME NULL");
+                self::ensureColumn($pdo, 'mailboxes', 'login_error', "VARCHAR(500) NULL");
+                self::ensureColumn($pdo, 'mailboxes', 'send_failed_at', "DATETIME NULL");
+                self::ensureColumn($pdo, 'mailboxes', 'send_error', "VARCHAR(500) NULL");
                 // Older installations have an ENUM that rejects the newer actions.
                 $column = $pdo->query("SHOW COLUMNS FROM `spam_log` LIKE 'action'")->fetch(\PDO::FETCH_ASSOC);
                 if (is_array($column) && str_starts_with(strtolower((string) ($column['Type'] ?? '')), 'enum')) {
@@ -209,6 +213,10 @@ final class Migration
                 self::ensureColumn($pdo, $table, 'user_id', 'INTEGER NOT NULL DEFAULT 0');
             }
             self::ensureColumn($pdo, 'mailboxes', 'user_id', 'INTEGER NOT NULL DEFAULT 0');
+            self::ensureColumn($pdo, 'mailboxes', 'login_failed_at', "TEXT NULL");
+            self::ensureColumn($pdo, 'mailboxes', 'login_error', "TEXT NULL");
+            self::ensureColumn($pdo, 'mailboxes', 'send_failed_at', "TEXT NULL");
+            self::ensureColumn($pdo, 'mailboxes', 'send_error', "TEXT NULL");
             self::ensureColumn($pdo, 'rules', 'user_id', 'INTEGER NULL');
             self::ensureColumn($pdo, 'users', 'email_verified_at', 'TEXT NULL');
             self::ensureColumn($pdo, 'user_tokens', 'purpose', "TEXT NOT NULL DEFAULT 'invite'");

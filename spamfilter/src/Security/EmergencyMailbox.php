@@ -8,6 +8,7 @@ use App\Config\Database;
 use App\Config\Settings;
 use App\Imap\ImapService;
 use App\Support\Logger;
+use App\Support\MailboxErrors;
 use App\Support\OwnMail;
 
 /**
@@ -29,7 +30,7 @@ final class EmergencyMailbox
     public static function deliver(string $subject, string $text): bool
     {
         $mailbox = self::selected();
-        if ($mailbox === null) {
+        if ($mailbox === null || MailboxErrors::paused($mailbox, MailboxErrors::LOGIN)) {
             return false;
         }
 

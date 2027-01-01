@@ -10,6 +10,7 @@ use App\Security\Crypto;
 use App\Spam\ReleaseToken;
 use App\Support\Lang;
 use App\Support\Logger;
+use App\Support\MailboxErrors;
 use App\Support\Mailer;
 
 /**
@@ -86,8 +87,10 @@ final class DailyReport
 
         if ($ok) {
             Database::execute('UPDATE `mailboxes` SET `last_report_at` = NOW() WHERE `id` = ?', [(int) $mailbox['id']]);
+            MailboxErrors::clear((int) $mailbox['id'], MailboxErrors::SEND);
             Logger::info('log.report_sent', ['mailbox' => $mailbox['id'] ?? 0, 'entries' => count($entries)]);
         } else {
+            MailboxErrors::record((int) $mailbox['id'], MailboxErrors::SEND, Mailer::lastError());
             Logger::error('log.report_send_failed', ['mailbox' => $mailbox['id'] ?? 0, 'error' => Mailer::lastError()]);
         }
 

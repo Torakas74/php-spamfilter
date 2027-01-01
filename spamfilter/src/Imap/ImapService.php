@@ -61,7 +61,16 @@ final class ImapService
 
         $config = ImapConfig::fromRow($mailbox, $password);
         $service = new self();
-        $service->connect($config);
+        $mailboxId = (int) ($mailbox['id'] ?? 0);
+        try {
+            $service->connect($config);
+        } catch (\Throwable $e) {
+            \App\Support\MailboxErrors::record($mailboxId, \App\Support\MailboxErrors::LOGIN, $e->getMessage());
+            throw $e;
+        }
+        if (!empty($mailbox['login_failed_at'])) {
+            \App\Support\MailboxErrors::clear($mailboxId, \App\Support\MailboxErrors::LOGIN);
+        }
 
         return $service;
     }

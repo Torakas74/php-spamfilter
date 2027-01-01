@@ -168,6 +168,28 @@ if (DB::isSqlite()) {
     DB::execute("DELETE FROM `settings` WHERE `key` = 'e2e.upsert'");
 }
 
+echo "== Fehlerpause ==\n";
+$encrypt = static fn (string $p): int => DB::execute('UPDATE mailboxes SET imap_password_enc = ? WHERE id = ?', [\App\Security\Crypto::encrypt($p, "imap:$id"), $id]);
+$encrypt('falsch');
+t('Falsches Passwort: Fehler', 'error', MailboxRunner::run($box())['status']);
+$failedAt = (string) $box()['login_failed_at'];
+t('Fehler am Postfach gespeichert', [true, true], [$failedAt !== '', (string) $box()['login_error'] !== '']);
+$encrypt('pass');
+t('Cron versucht es heute nicht erneut', 'paused', MailboxRunner::run($box())['status']);
+t('Am nächsten Tag wieder', false, \App\Support\MailboxErrors::paused($box(), 'login', time() + 86400));
+t('Manuell möglich und hebt die Pause auf', ['ok', null], [MailboxRunner::run($box(), ['manual' => true])['status'], $box()['login_failed_at']]);
+
+$owner = \App\Security\Users::create('pause' . $id, 'p@example.net');
+DB::execute("UPDATE users SET email_verified_at = NOW() WHERE id = ?", [$owner]);
+DB::execute("UPDATE mailboxes SET user_id = ?, report_enabled = 1, report_hour = 0, last_report_at = NULL, smtp_host = 'smtp.gibt-es-nicht.invalid' WHERE id = ?", [$owner, $id]);
+\App\Cron\JobRunner::run('daily-report');
+t('Fehlversand am Postfach gespeichert', true, $box()['send_failed_at'] !== null);
+DB::execute("UPDATE mailboxes SET send_error = 'merker' WHERE id = ?", [$id]);
+\App\Cron\JobRunner::run('daily-report');
+t('Kein zweiter Versand am selben Tag', 'merker', $box()['send_error']);
+t('Nur der Versandfehler wird angezeigt', 1, count(\App\Support\MailboxErrors::notices($box())));
+DB::execute('UPDATE mailboxes SET user_id = 0, report_enabled = 0 WHERE id = ?', [$id]);
+
 echo "== Postfach löschen ==\n";
 $mails = count($inbox());
 t('Gelöscht', true, \App\Support\MailboxRemover::delete($id));
